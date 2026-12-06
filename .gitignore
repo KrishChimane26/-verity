@@ -243,3 +243,6 @@ pnpm-debug.log*
 # System files
 .DS_Store
 Thumbs.db
+# Allow frontend JavaScript libraries
+!/frontend/src/lib/
+!/frontend/src/lib/**
