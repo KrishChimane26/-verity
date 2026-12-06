@@ -1175,3 +1175,45 @@ footer {
     animation: none !important;
   }
 }
+
+/* ========================================
+   LIVE BACKEND CONNECTION STATUS
+======================================== */
+
+.backend-status {
+  padding: 5px 0;
+}
+
+.backend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.backend-dot.checking {
+  background: #fbbf24;
+  box-shadow: 0 0 10px #fbbf2466;
+}
+
+.backend-dot.online {
+  background: #34d399;
+  box-shadow: 0 0 10px #34d39966;
+}
+
+.backend-dot.offline {
+  background: #f87171;
+  box-shadow: 0 0 10px #f8717166;
+}
+
+.backend-version {
+  color: #9494aa;
+  font-size: 10px;
+  margin-top: 8px;
+  margin-left: 16px;
+}

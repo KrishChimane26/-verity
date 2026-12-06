@@ -1,5 +1,6 @@
 
 import React, { useState, useRef } from 'react';
+import BackendStatus from './components/BackendStatus.jsx';
 import {
   ShieldCheck,
   LayoutDashboard,
@@ -670,14 +671,10 @@ export default function App() {
           })}
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="workspace-info">
-            <span className="online-dot" />
-            Development workspace
-          </div>
-
-          <p>VERITY · v0.2.0</p>
-        </div>
+       <div className="sidebar-bottom">
+  <BackendStatus />
+  <p>VERITY · v0.3.0</p>
+</div>
       </aside>
 
       {/* MAIN WORKSPACE */}
