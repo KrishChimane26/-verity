@@ -1,12 +1,15 @@
 
-import React, {
-  useState,
-  useRef,
-  useEffect
-} from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 import BackendStatus from './components/BackendStatus.jsx';
+import DocumentActions from './components/DocumentActions.jsx';
 import { supabase } from './lib/supabase.js';
+
+import {
+  listDocuments,
+  uploadDocument,
+  deleteDocument
+} from './lib/documentService.js';
 
 import {
   ShieldCheck,
@@ -27,7 +30,9 @@ import {
   Trash2,
   Layers,
   AlertTriangle,
-  CheckCircle2
+  CheckCircle2,
+  CloudUpload,
+  Cloud
 } from 'lucide-react';
 
 
@@ -63,124 +68,141 @@ const descriptions = {
 
 export default function App({ session }) {
 
-  // APPLICATION STATES
-
   const [page, setPage] = useState('Overview');
 
   const [projects, setProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState('');
 
-  const [projectsLoading, setProjectsLoading] =
-    useState(true);
+  const [savingProject, setSavingProject] = useState(false);
+  const [deletingProject, setDeletingProject] = useState(false);
 
-  const [projectsError, setProjectsError] =
-    useState('');
-
-  const [savingProject, setSavingProject] =
-    useState(false);
-
-  const [deletingProject, setDeletingProject] =
-    useState(false);
-
-  const [activeProject, setActiveProject] =
-    useState(null);
-
+  const [activeProject, setActiveProject] = useState(null);
   const [query, setQuery] = useState('');
 
   const [modal, setModal] = useState(false);
+  const [projectName, setProjectName] = useState('');
+  const [modalError, setModalError] = useState('');
 
-  const [projectName, setProjectName] =
-    useState('');
-
-  const [modalError, setModalError] =
-    useState('');
-
-  const [mobileMenu, setMobileMenu] =
-    useState(false);
-
+  const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
 
-  const [signingOut, setSigningOut] =
-    useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
+  const [uploadErrors, setUploadErrors] = useState([]);
 
   const fileInput = useRef(null);
+  const uploadProjectRef = useRef(null);
+  const uploadLock = useRef(false);
 
+  const deletingDocumentsRef = useRef(new Set());
 
-  // ========================================
-  // USER INFORMATION
-  // ========================================
+  const [deletingDocuments, setDeletingDocuments] =
+    useState(0);
 
   const user = session?.user;
-
   const userId = user?.id;
+  const userEmail = user?.email || 'Unknown user';
+  const userInitial = userEmail.charAt(0).toUpperCase();
 
-  const userEmail =
-    user?.email || 'Unknown user';
-
-  const userInitial = userEmail
-    .charAt(0)
-    .toUpperCase();
+  const databaseBusy =
+    projectsLoading || Boolean(projectsError);
 
 
-  // ========================================
-  // LOAD PROJECTS FROM SUPABASE
-  // ========================================
+// ========================================
+// LOAD PROJECTS AND DOCUMENTS
+// ========================================
 
   useEffect(() => {
+
     let active = true;
 
-    async function loadProjects() {
+    async function loadWorkspace() {
+
       setProjectsLoading(true);
       setProjectsError('');
 
       try {
+
         if (!userId) {
-          throw new Error(
-            'No authenticated user found.'
-          );
+          throw new Error('Authentication required.');
         }
 
-        const { data, error } = await supabase
-          .from('projects')
-          .select('id, name, created_at')
-          .eq('user_id', userId)
-          .order('created_at', {
-            ascending: false
-          });
+        const [
+          projectResponse,
+          savedDocuments
+        ] = await Promise.all([
 
-        if (error) throw error;
+          supabase
+            .from('projects')
+            .select('id, name, created_at')
+            .eq('user_id', userId)
+            .order('created_at', {
+              ascending: false
+            }),
+
+          listDocuments(userId)
+
+        ]);
+
+        if (projectResponse.error) {
+          throw projectResponse.error;
+        }
 
         if (!active) return;
 
-        const savedProjects = (data || []).map(
-          project => ({
+        const documentsByProject = new Map();
+
+        for (const document of savedDocuments) {
+
+          const current =
+            documentsByProject.get(document.projectId) || [];
+
+          current.push(document);
+
+          documentsByProject.set(
+            document.projectId,
+            current
+          );
+        }
+
+        const savedProjects =
+          (projectResponse.data || []).map(project => ({
+
             id: project.id,
+
             name: project.name,
 
             createdAt: new Date(
               project.created_at
             ).toLocaleDateString(),
 
-            documents: []
-          })
-        );
+            documents:
+              documentsByProject.get(project.id) || []
+
+          }));
 
         setProjects(savedProjects);
 
       } catch (error) {
+
         if (active) {
           setProjectsError(
-            error.message ||
-            'Unable to load saved projects.'
+            error.message || 'Unable to load workspace.'
           );
         }
+
       } finally {
+
         if (active) {
           setProjectsLoading(false);
         }
+
       }
     }
 
-    loadProjects();
+    loadWorkspace();
 
     return () => {
       active = false;
@@ -189,9 +211,9 @@ export default function App({ session }) {
   }, [userId]);
 
 
-  // ========================================
-  // PROJECT AND DOCUMENT DATA
-  // ========================================
+// ========================================
+// PROJECT AND DOCUMENT DATA
+// ========================================
 
   const selectedProject = projects.find(
     project => project.id === activeProject
@@ -207,114 +229,111 @@ export default function App({ session }) {
 
   const visibleDocuments = activeProject
     ? documents.filter(
-        document =>
-          document.projectId === activeProject
+        document => document.projectId === activeProject
       )
     : documents;
 
 
-  // ========================================
-  // GLOBAL SEARCH
-  // ========================================
+// ========================================
+// GLOBAL SEARCH
+// ========================================
 
-  const searchTerm =
-    query.trim().toLowerCase();
+  const searchTerm = query.trim().toLowerCase();
+  const isSearching = searchTerm.length > 0;
 
-  const isSearching =
-    searchTerm.length > 0;
-
-  const filteredProjects = projects.filter(
-    project =>
-      project.name
-        .toLowerCase()
-        .includes(searchTerm)
+  const filteredProjects = projects.filter(project =>
+    project.name.toLowerCase().includes(searchTerm)
   );
 
-  const filteredDocuments = documents.filter(
-    document =>
-      document.name
-        .toLowerCase()
-        .includes(searchTerm) ||
+  const filteredDocuments = documents.filter(document =>
 
-      document.projectName
-        .toLowerCase()
-        .includes(searchTerm) ||
+    document.name.toLowerCase().includes(searchTerm) ||
 
-      document.type
-        .toLowerCase()
-        .includes(searchTerm)
+    document.projectName.toLowerCase().includes(searchTerm) ||
+
+    document.type.toLowerCase().includes(searchTerm)
+
   );
 
   const totalResults =
-    filteredProjects.length +
-    filteredDocuments.length;
+    filteredProjects.length + filteredDocuments.length;
 
 
-  // ========================================
-  // NAVIGATION
-  // ========================================
+// ========================================
+// NAVIGATION
+// ========================================
 
   function navigate(name) {
+
     setPage(name);
     setQuery('');
     setMobileMenu(false);
     setNotice('');
+
   }
 
 
-  // ========================================
-  // LOGOUT
-  // ========================================
+// ========================================
+// LOGOUT
+// ========================================
 
   async function handleLogout() {
 
-    if (signingOut) return;
+    if (signingOut || uploading || savingProject || deletingProject || deletingDocumentsRef.current.size > 0) {
+      return;
+    }
 
     setSigningOut(true);
 
     try {
-      const { error } =
-        await supabase.auth.signOut({
-          scope: 'local'
-        });
+
+      const { error } = await supabase.auth.signOut({
+        scope: 'local'
+      });
 
       if (error) throw error;
 
     } catch (error) {
+
       setNotice(
-        error.message ||
-        'Unable to sign out.'
+        error.message || 'Unable to sign out.'
       );
 
     } finally {
+
       setSigningOut(false);
+
     }
   }
 
 
-  // ========================================
-  // PROJECT MODAL
-  // ========================================
+// ========================================
+// PROJECT MODAL
+// ========================================
 
   function openProjectModal() {
+
     setModalError('');
     setProjectName('');
     setMobileMenu(false);
     setModal(true);
+
   }
 
   function closeProjectModal() {
+
     if (savingProject) return;
 
     setModal(false);
     setModalError('');
     setProjectName('');
+
   }
 
 
-  // ========================================
-  // CREATE PROJECT IN SUPABASE
-  // ========================================
+// ========================================
+// CREATE PROJECT
+// ========================================
 
   async function createProject(event) {
 
@@ -326,21 +345,19 @@ export default function App({ session }) {
       !name ||
       !userId ||
       savingProject ||
-      projectsLoading ||
-      projectsError
-    ) {
-      return;
-    }
+      databaseBusy
+    ) return;
 
     setSavingProject(true);
     setModalError('');
     setNotice('');
 
     try {
+
       const { data, error } = await supabase
         .from('projects')
         .insert({
-          name: name,
+          name,
           user_id: userId
         })
         .select('id, name, created_at')
@@ -349,6 +366,7 @@ export default function App({ session }) {
       if (error) throw error;
 
       const project = {
+
         id: data.id,
         name: data.name,
 
@@ -357,6 +375,7 @@ export default function App({ session }) {
         ).toLocaleDateString(),
 
         documents: []
+
       };
 
       setProjects(previous => [
@@ -375,40 +394,43 @@ export default function App({ session }) {
       );
 
     } catch (error) {
+
       setModalError(
-        error.message ||
-        'Failed to create project.'
+        error.message || 'Failed to create project.'
       );
 
     } finally {
+
       setSavingProject(false);
+
     }
   }
 
 
-  // ========================================
-  // OPEN PROJECT
-  // ========================================
+// ========================================
+// OPEN PROJECT
+// ========================================
 
   function openProject(id) {
+
     setActiveProject(id);
     navigate('Documents');
+
   }
 
 
-  // ========================================
-  // DELETE PROJECT FROM SUPABASE
-  // ========================================
+// ========================================
+// DELETE EMPTY PROJECT
+// ========================================
 
   async function deleteProject(id) {
 
     if (
       deletingProject ||
+      uploading ||
       !userId ||
-      projectsLoading
-    ) {
-      return;
-    }
+      databaseBusy
+    ) return;
 
     const project = projects.find(
       item => item.id === id
@@ -416,16 +438,25 @@ export default function App({ session }) {
 
     if (!project) return;
 
-    const confirmed = window.confirm(
-      `Permanently delete "${project.name}"?`
-    );
+    if (project.documents.length > 0) {
 
-    if (!confirmed) return;
+      setNotice(
+        'This project contains saved documents. ' +
+        'Remove its documents before deleting the project.'
+      );
+
+      return;
+    }
+
+    if (!window.confirm(
+      `Permanently delete "${project.name}"?`
+    )) return;
 
     setDeletingProject(true);
     setNotice('');
 
     try {
+
       const { data, error } = await supabase
         .from('projects')
         .delete()
@@ -435,202 +466,255 @@ export default function App({ session }) {
 
       if (error) throw error;
 
-      if (!data || data.length === 0) {
-        throw new Error(
-          'Project could not be deleted.'
-        );
+      if (!data?.length) {
+        throw new Error('Project could not be deleted.');
       }
 
       setProjects(previous =>
-        previous.filter(
-          item => item.id !== id
-        )
+        previous.filter(item => item.id !== id)
       );
 
-      if (activeProject === id) {
-        setActiveProject(null);
-      }
-
-      setNotice(
-        'Project permanently deleted.'
+      setActiveProject(previous =>
+        previous === id ? null : previous
       );
+
+      setNotice('Project permanently deleted.');
 
     } catch (error) {
+
       setNotice(
-        error.message ||
-        'Failed to delete project.'
+        error.message || 'Failed to delete project.'
       );
 
     } finally {
+
       setDeletingProject(false);
+
     }
   }
 
 
-  // ========================================
-  // SELECT DOCUMENTS
-  // ========================================
+// ========================================
+// SELECT FILES
+// ========================================
 
   function selectFiles() {
 
-    if (projectsLoading || projectsError) {
-      setNotice(
-        'Projects are not available yet.'
-      );
-      return;
-    }
+    if (
+      uploading ||
+      deletingProject ||
+      databaseBusy
+    ) return;
 
     if (!selectedProject) {
 
       if (projects.length === 0) {
+
         openProjectModal();
 
       } else {
+
         navigate('Documents');
 
         setNotice(
-          'Please select a project first.'
+          'Please select a project before uploading.'
         );
+
       }
 
       return;
     }
 
+    uploadProjectRef.current = selectedProject.id;
+
     fileInput.current?.click();
+
   }
 
 
-  // ========================================
-  // ADD DOCUMENTS LOCALLY
-  // ========================================
+// ========================================
+// PERMANENT DOCUMENT UPLOAD
+// ========================================
 
-  function addDocuments(event) {
+  async function addDocuments(event) {
 
     const files = Array.from(
       event.target.files || []
     );
 
+    const projectId = uploadProjectRef.current;
+
+    event.target.value = '';
+
     if (
-      !selectedProject ||
-      files.length === 0
-    ) {
-      event.target.value = '';
+      !files.length ||
+      !projectId ||
+      !userId ||
+      uploadLock.current ||
+      deletingProject ||
+      databaseBusy
+    ) return;
+
+    const targetProject = projects.find(
+      project => project.id === projectId
+    );
+
+    if (!targetProject) {
+      setNotice('The selected project is unavailable.');
       return;
     }
 
-    const allowedExtensions = [
-      'pdf',
-      'docx',
-      'pptx',
-      'txt',
-      'md'
-    ];
+    uploadLock.current = true;
 
-    const acceptedFiles = files.filter(file =>
-      allowedExtensions.includes(
-        file.name
-          .split('.')
-          .pop()
-          .toLowerCase()
-      )
-    );
-
-    if (acceptedFiles.length === 0) {
-
-      setNotice(
-        'No supported documents were selected.'
-      );
-
-      event.target.value = '';
-      return;
-    }
-
-    const newDocuments = acceptedFiles.map(
-      file => ({
-        id: crypto.randomUUID(),
-
-        name: file.name,
-
-        size: file.size,
-
-        type: file.name
-          .split('.')
-          .pop()
-          .toUpperCase(),
-
-        file
-      })
-    );
-
-    setProjects(previous =>
-      previous.map(project =>
-        project.id === activeProject
-
-          ? {
-              ...project,
-
-              documents: [
-                ...project.documents,
-                ...newDocuments
-              ]
-            }
-
-          : project
-      )
-    );
+    setUploading(true);
+    setUploadErrors([]);
+    setActiveProject(projectId);
 
     navigate('Documents');
 
-    setNotice(
-      `${newDocuments.length} document(s) selected locally. ` +
+    let successful = 0;
+    const failures = [];
 
-      (
-        files.length !== acceptedFiles.length
+    try {
 
-          ? 'Unsupported files were skipped.'
+      for (let index = 0; index < files.length; index++) {
 
-          : 'Permanent document storage is not connected yet.'
-      )
-    );
+        const file = files[index];
 
-    event.target.value = '';
+        setUploadProgress({
+          current: index + 1,
+          total: files.length,
+          completed: index,
+          filename: file.name,
+          projectName: targetProject.name
+        });
+
+        try {
+
+          const savedDocument = await uploadDocument(
+            userId,
+            projectId,
+            file
+          );
+
+          setProjects(previous =>
+            previous.map(project =>
+
+              project.id === projectId
+
+                ? {
+                    ...project,
+                    documents: [
+                      savedDocument,
+                      ...project.documents
+                    ]
+                  }
+
+                : project
+
+            )
+          );
+
+          successful++;
+
+        } catch (error) {
+
+          failures.push(
+            `${file.name}: ${error.message || 'Upload failed.'}`
+          );
+
+          setUploadErrors([...failures]);
+
+        }
+
+        setUploadProgress(previous => ({
+          ...previous,
+          completed: index + 1
+        }));
+
+      }
+
+      setNotice(
+        `${successful} of ${files.length} document(s) uploaded successfully.` +
+        (failures.length
+          ? ` ${failures.length} failed.`
+          : '')
+      );
+
+    } finally {
+
+      setUploading(false);
+      setUploadProgress(null);
+
+      uploadLock.current = false;
+      uploadProjectRef.current = null;
+
+    }
   }
 
 
-  // ========================================
-  // REMOVE DOCUMENT
-  // ========================================
 
-  function removeDocument(
-    projectId,
-    documentId
-  ) {
+// ========================================
+// PERMANENT DOCUMENT DELETION
+// ========================================
 
-    setProjects(previous =>
-      previous.map(project =>
-        project.id === projectId
+  async function handleDeleteDocument(item) {
 
-          ? {
-              ...project,
+    if (!userId || databaseBusy || signingOut) {
+      throw new Error(
+        'Document deletion is currently unavailable.'
+      );
+    }
 
-              documents:
-                project.documents.filter(
-                  document =>
-                    document.id !== documentId
-                )
-            }
+    if (deletingDocumentsRef.current.has(item.id)) {
+      throw new Error(
+        'This document is already being deleted.'
+      );
+    }
 
-          : project
-      )
+    deletingDocumentsRef.current.add(item.id);
+
+    setDeletingDocuments(
+      deletingDocumentsRef.current.size
     );
 
-    setNotice('Document removed.');
+    setNotice('');
+
+    try {
+
+      await deleteDocument(userId, item.id);
+
+      setProjects(previous =>
+        previous.map(project => ({
+
+          ...project,
+
+          documents: project.documents.filter(
+            document => document.id !== item.id
+          )
+
+        }))
+      );
+
+      setNotice(
+        `${item.name} permanently deleted.`
+      );
+
+    } finally {
+
+      deletingDocumentsRef.current.delete(item.id);
+
+      setDeletingDocuments(
+        deletingDocumentsRef.current.size
+      );
+
+    }
   }
 
 
-  // ========================================
-  // FORMAT DOCUMENT SIZE
-  // ========================================
+// ========================================
+// FORMAT DOCUMENT SIZE
+// ========================================
 
   function formatSize(bytes) {
 
@@ -643,27 +727,37 @@ export default function App({ session }) {
     }
 
     return `${(bytes / 1048576).toFixed(1)} MB`;
+
   }
 
 
-  // ========================================
-  // DASHBOARD STATISTICS
-  // ========================================
+// ========================================
+// FORMAT DATE
+// ========================================
+
+  function formatDate(date) {
+
+    return new Date(date).toLocaleDateString();
+
+  }
+
+
+// ========================================
+// DASHBOARD STATISTICS
+// ========================================
 
   const stats = [
+
     {
       label: 'Total projects',
-      value:
-        projectsLoading || projectsError
-          ? '—'
-          : projects.length,
+      value: databaseBusy ? '—' : projects.length,
       icon: Layers,
       color: 'purple'
     },
 
     {
       label: 'Documents',
-      value: documents.length,
+      value: databaseBusy ? '—' : documents.length,
       icon: FileText,
       color: 'blue'
     },
@@ -681,35 +775,31 @@ export default function App({ session }) {
       icon: CheckCircle2,
       color: 'green'
     }
+
   ];
 
 
-  // ========================================
-  // PROJECTS PANEL
-  // ========================================
+// ========================================
+// PROJECTS PANEL
+// ========================================
 
   function renderProjects() {
 
     return (
+
       <section className="panel">
 
         <div className="section-heading">
 
           <div>
             <h2>Your projects</h2>
-
-            <p>
-              Organize your analysis workspaces.
-            </p>
+            <p>Organize your analysis workspaces.</p>
           </div>
 
           <button
             className="secondary-button"
             onClick={openProjectModal}
-            disabled={
-              projectsLoading ||
-              Boolean(projectsError)
-            }
+            disabled={databaseBusy}
           >
             <Plus size={16} />
             New project
@@ -728,12 +818,8 @@ export default function App({ session }) {
 
           <div className="empty-state">
             <AlertTriangle size={38} />
-
             <h3>Projects unavailable</h3>
-
-            <p>
-              Check your database connection.
-            </p>
+            <p>Check your database connection.</p>
           </div>
 
         ) : projects.length === 0 ? (
@@ -745,8 +831,7 @@ export default function App({ session }) {
             <h3>No projects yet</h3>
 
             <p>
-              Create your first document
-              analysis workspace.
+              Create your first document analysis workspace.
             </p>
 
             <button
@@ -772,9 +857,7 @@ export default function App({ session }) {
 
                 <button
                   className="row-content"
-                  onClick={() =>
-                    openProject(project.id)
-                  }
+                  onClick={() => openProject(project.id)}
                 >
 
                   <div className="project-icon">
@@ -783,9 +866,7 @@ export default function App({ session }) {
 
                   <div className="project-info">
 
-                    <strong>
-                      {project.name}
-                    </strong>
+                    <strong>{project.name}</strong>
 
                     <span>
                       {project.documents.length}
@@ -801,13 +882,9 @@ export default function App({ session }) {
 
                 <button
                   className="icon-button danger"
-                  aria-label={
-                    `Delete ${project.name}`
-                  }
-                  disabled={deletingProject}
-                  onClick={() =>
-                    deleteProject(project.id)
-                  }
+                  aria-label={`Delete ${project.name}`}
+                  disabled={deletingProject || uploading}
+                  onClick={() => deleteProject(project.id)}
                 >
                   <Trash2 size={17} />
                 </button>
@@ -821,39 +898,40 @@ export default function App({ session }) {
         )}
 
       </section>
+
     );
+
   }
 
 
-  // ========================================
-  // DOCUMENTS PANEL
-  // ========================================
+// ========================================
+// DOCUMENTS PANEL
+// ========================================
 
   function renderDocuments() {
 
     return (
+
       <section className="panel">
 
         <div className="section-heading">
 
           <div>
             <h2>Document library</h2>
-
-            <p>
-              Manage your source documents.
-            </p>
+            <p>Manage your securely stored source documents.</p>
           </div>
 
           <button
             className="primary-button"
             onClick={selectFiles}
             disabled={
-              projectsLoading ||
-              Boolean(projectsError)
+              uploading ||
+              deletingProject ||
+              databaseBusy
             }
           >
             <Upload size={17} />
-            Add files
+            {uploading ? 'Uploading...' : 'Add files'}
           </button>
 
         </div>
@@ -862,16 +940,13 @@ export default function App({ session }) {
           className="project-select"
           aria-label="Select project"
           value={activeProject || ''}
+          disabled={uploading}
           onChange={event =>
-            setActiveProject(
-              event.target.value || null
-            )
+            setActiveProject(event.target.value || null)
           }
         >
 
-          <option value="">
-            All projects
-          </option>
+          <option value="">All projects</option>
 
           {projects.map(project => (
 
@@ -886,7 +961,27 @@ export default function App({ session }) {
 
         </select>
 
-        {visibleDocuments.length === 0 ? (
+        {projectsLoading ? (
+
+          <div className="empty-state">
+
+            <span className="database-spinner" />
+
+            <p>Loading saved documents...</p>
+
+          </div>
+
+        ) : projectsError ? (
+
+          <div className="empty-state">
+
+            <AlertTriangle size={38} />
+
+            <h3>Documents unavailable</h3>
+
+          </div>
+
+        ) : visibleDocuments.length === 0 ? (
 
           <div className="empty-state">
 
@@ -895,13 +990,13 @@ export default function App({ session }) {
             <h3>No documents yet</h3>
 
             <p>
-              Add PDF, DOCX, PPTX, TXT
-              or Markdown files.
+              Upload PDF, DOCX, PPTX, TXT or Markdown files.
             </p>
 
             <button
               className="secondary-button"
               onClick={selectFiles}
+              disabled={uploading || deletingProject}
             >
               <Upload size={17} />
               Select documents
@@ -926,9 +1021,7 @@ export default function App({ session }) {
 
                 <div className="project-info">
 
-                  <strong>
-                    {document.name}
-                  </strong>
+                  <strong>{document.name}</strong>
 
                   <span>
                     {document.projectName}
@@ -936,28 +1029,21 @@ export default function App({ session }) {
                     {document.type}
                     {' · '}
                     {formatSize(document.size)}
+                    {' · '}
+                    {formatDate(document.createdAt)}
                   </span>
 
                 </div>
 
-                <span className="file-status">
-                  Selected locally
+                <span className="cloud-status">
+                  <Cloud size={14} />
+                  Stored
                 </span>
 
-                <button
-                  className="icon-button danger"
-                  aria-label={
-                    `Remove ${document.name}`
-                  }
-                  onClick={() =>
-                    removeDocument(
-                      document.projectId,
-                      document.id
-                    )
-                  }
-                >
-                  <Trash2 size={17} />
-                </button>
+                <DocumentActions
+                  item={document}
+                  onDelete={handleDeleteDocument}
+                />
 
               </div>
 
@@ -967,18 +1053,104 @@ export default function App({ session }) {
 
         )}
 
+        <p className="small-note">
+          Private cloud storage · Maximum 10 MB per document
+        </p>
+
       </section>
+
     );
+
   }
 
 
-  // ========================================
-  // GLOBAL SEARCH RESULTS
-  // ========================================
+// ========================================
+// UPLOAD PROGRESS
+// ========================================
+
+  function renderUploadProgress() {
+
+    if (!uploading || !uploadProgress) {
+      return null;
+    }
+
+    const percentage = Math.round(
+      uploadProgress.completed /
+      uploadProgress.total * 100
+    );
+
+    return (
+
+      <section
+        className="panel upload-progress-panel"
+        role="status"
+        aria-live="polite"
+      >
+
+        <div className="upload-progress-heading">
+
+          <div className="upload-progress-icon">
+            <CloudUpload size={25} />
+          </div>
+
+          <div>
+
+            <h3>Uploading documents</h3>
+
+            <p>
+              Project: {uploadProgress.projectName}
+            </p>
+
+          </div>
+
+          <strong>{percentage}%</strong>
+
+        </div>
+
+        <div className="upload-progress-track">
+
+          <div
+            className="upload-progress-fill"
+            style={{
+              width: `${percentage}%`
+            }}
+          />
+
+        </div>
+
+        <div className="upload-progress-details">
+
+          <span>
+            Processing file {uploadProgress.current}
+            {' of '}
+            {uploadProgress.total}
+          </span>
+
+          <span>
+            {uploadProgress.filename}
+          </span>
+
+        </div>
+
+        <p className="small-note">
+          Keep this page open until uploading is complete.
+        </p>
+
+      </section>
+
+    );
+
+  }
+
+
+// ========================================
+// GLOBAL SEARCH
+// ========================================
 
   function renderSearch() {
 
     return (
+
       <>
 
         <div className="page-heading">
@@ -990,8 +1162,7 @@ export default function App({ session }) {
           <h1>Search results</h1>
 
           <p>
-            Find projects and documents
-            across Verity.
+            Find projects and documents across Verity.
           </p>
 
         </div>
@@ -1009,8 +1180,7 @@ export default function App({ session }) {
               </h2>
 
               <p>
-                Showing results for
-                "{query.trim()}"
+                Showing results for "{query.trim()}"
               </p>
 
             </div>
@@ -1025,12 +1195,7 @@ export default function App({ session }) {
 
           </div>
 
-          {projectsLoading && (
-            <p>Loading saved projects...</p>
-          )}
-
-          {!projectsLoading &&
-           totalResults === 0 && (
+          {!databaseBusy && totalResults === 0 && (
 
             <div className="empty-state">
 
@@ -1039,8 +1204,7 @@ export default function App({ session }) {
               <h3>No results found</h3>
 
               <p>
-                Try another project name,
-                filename or document type.
+                Try another project name, filename or document type.
               </p>
 
             </div>
@@ -1060,9 +1224,7 @@ export default function App({ session }) {
                 <button
                   className="search-result-row"
                   key={project.id}
-                  onClick={() =>
-                    openProject(project.id)
-                  }
+                  onClick={() => openProject(project.id)}
                 >
 
                   <div className="project-icon">
@@ -1071,14 +1233,10 @@ export default function App({ session }) {
 
                   <div className="project-info">
 
-                    <strong>
-                      {project.name}
-                    </strong>
+                    <strong>{project.name}</strong>
 
                     <span>
-                      {project.documents.length}
-                      {' documents · '}
-                      {project.createdAt}
+                      {project.documents.length} documents
                     </span>
 
                   </div>
@@ -1106,9 +1264,7 @@ export default function App({ session }) {
                 <button
                   className="search-result-row"
                   key={document.id}
-                  onClick={() =>
-                    openProject(document.projectId)
-                  }
+                  onClick={() => openProject(document.projectId)}
                 >
 
                   <div className="project-icon">
@@ -1117,9 +1273,7 @@ export default function App({ session }) {
 
                   <div className="project-info">
 
-                    <strong>
-                      {document.name}
-                    </strong>
+                    <strong>{document.name}</strong>
 
                     <span>
                       {document.projectName}
@@ -1144,17 +1298,20 @@ export default function App({ session }) {
         </section>
 
       </>
+
     );
+
   }
 
 
-  // ========================================
-  // ACCOUNT SETTINGS
-  // ========================================
+// ========================================
+// ACCOUNT SETTINGS
+// ========================================
 
   function renderSettings() {
 
     return (
+
       <>
 
         <div className="page-heading">
@@ -1166,8 +1323,7 @@ export default function App({ session }) {
           <h1>Settings</h1>
 
           <p>
-            Manage your Verity account
-            and workspace.
+            Manage your Verity account and workspace.
           </p>
 
         </div>
@@ -1177,13 +1333,8 @@ export default function App({ session }) {
           <div className="section-heading">
 
             <div>
-
               <h2>Your account</h2>
-
-              <p>
-                View your account information.
-              </p>
-
+              <p>View your account information.</p>
             </div>
 
           </div>
@@ -1196,15 +1347,16 @@ export default function App({ session }) {
 
             <div className="account-details">
 
-              <h3>
-                {userEmail.split('@')[0]}
-              </h3>
+              <h3>{userEmail.split('@')[0]}</h3>
 
               <p>{userEmail}</p>
 
               <span className="account-status">
+
                 <CheckCircle2 size={14} />
+
                 Authenticated account
+
               </span>
 
             </div>
@@ -1214,36 +1366,21 @@ export default function App({ session }) {
           <div className="account-fields">
 
             <div className="account-field">
-
               <span>Email address</span>
-
-              <strong>
-                {userEmail}
-              </strong>
-
+              <strong>{userEmail}</strong>
             </div>
 
             <div className="account-field">
-
               <span>Account ID</span>
-
-              <strong>
-                {userId}
-              </strong>
-
+              <strong>{userId}</strong>
             </div>
 
             <div className="account-field">
 
-              <span>
-                Authentication provider
-              </span>
+              <span>Authentication provider</span>
 
               <strong>
-                {
-                  user?.app_metadata?.provider ||
-                  'Email'
-                }
+                {user?.app_metadata?.provider || 'Email'}
               </strong>
 
             </div>
@@ -1253,15 +1390,66 @@ export default function App({ session }) {
               <span>Email confirmation</span>
 
               <strong>
-                {
-                  user?.email_confirmed_at
-
-                    ? 'Verified'
-
-                    : 'Not verified'
-                }
+                {user?.email_confirmed_at
+                  ? 'Verified'
+                  : 'Not verified'}
               </strong>
 
+            </div>
+
+          </div>
+
+        </section>
+
+        <section className="panel account-panel">
+
+          <div className="section-heading">
+
+            <div>
+              <h2>Cloud storage</h2>
+              <p>Your saved documents and storage usage.</p>
+            </div>
+
+          </div>
+
+          <div className="account-fields">
+
+            <div className="account-field">
+              <span>Saved documents</span>
+              <strong>
+                {databaseBusy ? '—' : documents.length}
+              </strong>
+            </div>
+
+            <div className="account-field">
+
+              <span>Total document size</span>
+
+              <strong>
+
+                {databaseBusy
+                  ? '—'
+                  : formatSize(
+                      documents.reduce(
+                        (total, document) =>
+                          total + document.size,
+                        0
+                      )
+                    )
+                }
+
+              </strong>
+
+            </div>
+
+            <div className="account-field">
+              <span>Maximum individual file size</span>
+              <strong>10 MB</strong>
+            </div>
+
+            <div className="account-field">
+              <span>Storage visibility</span>
+              <strong>Private</strong>
             </div>
 
           </div>
@@ -1273,27 +1461,22 @@ export default function App({ session }) {
           <div className="section-heading">
 
             <div>
-
               <h2>Sign out</h2>
-
-              <p>
-                End your current Verity session.
-              </p>
-
+              <p>End your current Verity session.</p>
             </div>
 
             <button
               className="logout-button"
               onClick={handleLogout}
-              disabled={signingOut}
-            >
-              {
-                signingOut
-
-                  ? 'Signing out...'
-
-                  : 'Sign out'
+              disabled={
+                signingOut ||
+                uploading ||
+                savingProject ||
+                deletingProject ||
+                deletingDocuments > 0
               }
+            >
+              {signingOut ? 'Signing out...' : 'Sign out'}
             </button>
 
           </div>
@@ -1301,13 +1484,15 @@ export default function App({ session }) {
         </section>
 
       </>
+
     );
+
   }
 
 
-  // ========================================
-  // APPLICATION INTERFACE
-  // ========================================
+// ========================================
+// APPLICATION INTERFACE
+// ========================================
 
   return (
 
@@ -1317,9 +1502,7 @@ export default function App({ session }) {
 
         <div
           className="mobile-overlay"
-          onClick={() =>
-            setMobileMenu(false)
-          }
+          onClick={() => setMobileMenu(false)}
         />
 
       )}
@@ -1328,9 +1511,7 @@ export default function App({ session }) {
       {/* SIDEBAR */}
 
       <aside
-        className={
-          `sidebar ${mobileMenu ? 'open' : ''}`
-        }
+        className={`sidebar ${mobileMenu ? 'open' : ''}`}
       >
 
         <div className="brand">
@@ -1340,21 +1521,14 @@ export default function App({ session }) {
           </div>
 
           <div>
-
-            <h2>
-              Verity<span>.</span>
-            </h2>
-
+            <h2>Verity<span>.</span></h2>
             <p>Document intelligence</p>
-
           </div>
 
           <button
             className="icon-button mobile-close"
             aria-label="Close navigation"
-            onClick={() =>
-              setMobileMenu(false)
-            }
+            onClick={() => setMobileMenu(false)}
           >
             <X size={20} />
           </button>
@@ -1364,10 +1538,7 @@ export default function App({ session }) {
         <button
           className="primary-button sidebar-create"
           onClick={openProjectModal}
-          disabled={
-            projectsLoading ||
-            Boolean(projectsError)
-          }
+          disabled={databaseBusy}
         >
           <Plus size={19} />
           New project
@@ -1387,28 +1558,17 @@ export default function App({ session }) {
 
               <button
                 key={item.name}
-
-                className={
-                  `nav-item ${
-                    page === item.name &&
-                    !isSearching
-
-                      ? 'active'
-
-                      : ''
-                  }`
-                }
-
-                onClick={() =>
-                  navigate(item.name)
-                }
+                className={`nav-item ${
+                  page === item.name && !isSearching
+                    ? 'active'
+                    : ''
+                }`}
+                onClick={() => navigate(item.name)}
               >
 
                 <Icon size={19} />
 
-                <span>
-                  {item.name}
-                </span>
+                <span>{item.name}</span>
 
               </button>
 
@@ -1422,7 +1582,7 @@ export default function App({ session }) {
 
           <BackendStatus />
 
-          <p>VERITY · v0.4.0</p>
+          <p>VERITY · v0.5.0-dev</p>
 
         </div>
 
@@ -1440,9 +1600,7 @@ export default function App({ session }) {
             <button
               className="icon-button menu-toggle"
               aria-label="Open navigation"
-              onClick={() =>
-                setMobileMenu(true)
-              }
+              onClick={() => setMobileMenu(true)}
             >
               <Menu size={23} />
             </button>
@@ -1457,9 +1615,6 @@ export default function App({ session }) {
 
           </div>
 
-
-          {/* SEARCH BAR */}
-
           <div className="search-box">
 
             <Search size={18} />
@@ -1469,17 +1624,13 @@ export default function App({ session }) {
               placeholder="Search workspace..."
               aria-label="Search workspace"
               value={query}
-
               onChange={event =>
                 setQuery(event.target.value)
               }
-
               onKeyDown={event => {
-
                 if (event.key === 'Escape') {
                   setQuery('');
                 }
-
               }}
             />
 
@@ -1497,16 +1648,11 @@ export default function App({ session }) {
 
           </div>
 
-
-          {/* PROFILE AVATAR */}
-
           <button
             className="avatar"
             title={userEmail}
             aria-label="Open account settings"
-            onClick={() =>
-              navigate('Settings')
-            }
+            onClick={() => navigate('Settings')}
           >
             {userInitial}
           </button>
@@ -1518,45 +1664,29 @@ export default function App({ session }) {
 
         <div className="content">
 
-
-          {/* DATABASE LOADING */}
-
           {projectsLoading && (
 
-            <div
-              className="database-message"
-              role="status"
-            >
+            <div className="database-message" role="status">
 
               <span className="database-spinner" />
 
-              Loading saved projects...
+              Loading your cloud workspace...
 
             </div>
 
           )}
 
-
-          {/* DATABASE ERRORS */}
-
           {projectsError && (
 
-            <div
-              className="database-error"
-              role="alert"
-            >
+            <div className="database-error" role="alert">
 
-              <strong>
-                Database connection error
-              </strong>
+              <strong>Database connection error</strong>
 
               <p>{projectsError}</p>
 
               <button
                 className="secondary-button"
-                onClick={() =>
-                  window.location.reload()
-                }
+                onClick={() => window.location.reload()}
               >
                 Retry connection
               </button>
@@ -1565,15 +1695,9 @@ export default function App({ session }) {
 
           )}
 
-
-          {/* NOTIFICATIONS */}
-
           {notice && (
 
-            <div
-              className="notice"
-              role="status"
-            >
+            <div className="notice" role="status">
 
               <span>{notice}</span>
 
@@ -1589,16 +1713,47 @@ export default function App({ session }) {
 
           )}
 
+          {renderUploadProgress()}
 
-          {/* GLOBAL SEARCH PAGE */}
+          {uploadErrors.length > 0 && (
+
+            <div className="database-error" role="alert">
+
+              <div className="section-heading">
+
+                <strong>
+                  Some documents could not be uploaded
+                </strong>
+
+                <button
+                  className="icon-button"
+                  aria-label="Dismiss upload errors"
+                  onClick={() => setUploadErrors([])}
+                >
+                  <X size={17} />
+                </button>
+
+              </div>
+
+              {uploadErrors.map((error, index) => (
+
+                <p key={index}>{error}</p>
+
+              ))}
+
+            </div>
+
+          )}
+
+
+          {/* SEARCH RESULTS */}
 
           {isSearching && renderSearch()}
 
 
-          {/* OVERVIEW PAGE */}
+          {/* OVERVIEW */}
 
-          {!isSearching &&
-           page === 'Overview' && (
+          {!isSearching && page === 'Overview' && (
 
             <>
 
@@ -1611,8 +1766,7 @@ export default function App({ session }) {
                 <h1>Overview</h1>
 
                 <p>
-                  Understand your documents
-                  beyond the surface.
+                  Understand your documents beyond the surface.
                 </p>
 
               </div>
@@ -1641,18 +1795,14 @@ export default function App({ session }) {
                   </h2>
 
                   <p>
-                    Compare sources, explore
-                    inconsistencies and discover
-                    the evidence behind information.
+                    Compare sources, explore inconsistencies
+                    and discover the evidence behind information.
                   </p>
 
                   <button
                     className="primary-button"
                     onClick={openProjectModal}
-                    disabled={
-                      projectsLoading ||
-                      Boolean(projectsError)
-                    }
+                    disabled={databaseBusy}
                   >
                     Start a project
                     <ArrowUpRight size={18} />
@@ -1661,9 +1811,6 @@ export default function App({ session }) {
                 </div>
 
               </section>
-
-
-              {/* STATISTICS */}
 
               <div className="stats-grid">
 
@@ -1678,11 +1825,7 @@ export default function App({ session }) {
                       key={stat.label}
                     >
 
-                      <div
-                        className={
-                          `stat-icon ${stat.color}`
-                        }
-                      >
+                      <div className={`stat-icon ${stat.color}`}>
                         <Icon size={22} />
                       </div>
 
@@ -1698,9 +1841,6 @@ export default function App({ session }) {
 
               </div>
 
-
-              {/* PROJECTS AND QUICK UPLOAD */}
-
               <div className="dashboard-grid">
 
                 {renderProjects()}
@@ -1710,13 +1850,8 @@ export default function App({ session }) {
                   <div className="section-heading">
 
                     <div>
-
                       <h2>Quick upload</h2>
-
-                      <p>
-                        Add sources to your workspace.
-                      </p>
-
+                      <p>Add sources to your workspace.</p>
                     </div>
 
                   </div>
@@ -1725,29 +1860,34 @@ export default function App({ session }) {
                     className="upload-zone"
                     onClick={selectFiles}
                     disabled={
-                      projectsLoading ||
-                      Boolean(projectsError)
+                      uploading ||
+                      deletingProject ||
+                      databaseBusy
                     }
                   >
 
-                    <Upload size={34} />
+                    <CloudUpload size={34} />
 
                     <strong>
-                      Select your documents
+                      {uploading
+                        ? 'Uploading documents...'
+                        : 'Upload your documents'}
                     </strong>
 
                     <span>
                       PDF, DOCX, PPTX, TXT, MD
                     </span>
 
+                    <span>Maximum 10 MB per file</span>
+
                   </button>
 
                   <p className="small-note">
+
                     Active project:{' '}
-                    {
-                      selectedProject?.name ||
-                      'None selected'
-                    }
+
+                    {selectedProject?.name || 'None selected'}
+
                   </p>
 
                 </section>
@@ -1759,10 +1899,9 @@ export default function App({ session }) {
           )}
 
 
-          {/* PROJECTS PAGE */}
+          {/* PROJECTS */}
 
-          {!isSearching &&
-           page === 'Projects' && (
+          {!isSearching && page === 'Projects' && (
 
             <>
 
@@ -1775,8 +1914,7 @@ export default function App({ session }) {
                 <h1>Projects</h1>
 
                 <p>
-                  Manage your document
-                  analysis workspaces.
+                  Manage your document analysis workspaces.
                 </p>
 
               </div>
@@ -1788,10 +1926,9 @@ export default function App({ session }) {
           )}
 
 
-          {/* DOCUMENTS PAGE */}
+          {/* DOCUMENTS */}
 
-          {!isSearching &&
-           page === 'Documents' && (
+          {!isSearching && page === 'Documents' && (
 
             <>
 
@@ -1804,8 +1941,7 @@ export default function App({ session }) {
                 <h1>Documents</h1>
 
                 <p>
-                  Manage and organize
-                  your source material.
+                  Upload and organize your source material.
                 </p>
 
               </div>
@@ -1817,18 +1953,17 @@ export default function App({ session }) {
           )}
 
 
-          {/* SETTINGS PAGE */}
+          {/* SETTINGS */}
 
           {!isSearching &&
-           page === 'Settings' &&
-           renderSettings()
+            page === 'Settings' &&
+            renderSettings()
           }
 
 
-          {/* UPCOMING AI FEATURES */}
+          {/* FUTURE AI MODULES */}
 
-          {!isSearching &&
-           descriptions[page] && (
+          {!isSearching && descriptions[page] && (
 
             <>
 
@@ -1851,16 +1986,13 @@ export default function App({ session }) {
                 <h3>Under development</h3>
 
                 <p>
-                  This module will be connected
-                  during the upcoming
-                  implementation stages.
+                  This module will be connected during the
+                  upcoming implementation stages.
                 </p>
 
                 <button
                   className="secondary-button"
-                  onClick={() =>
-                    navigate('Overview')
-                  }
+                  onClick={() => navigate('Overview')}
                 >
                   Back to overview
                 </button>
@@ -1880,7 +2012,7 @@ export default function App({ session }) {
       </main>
 
 
-      {/* HIDDEN FILE INPUT */}
+      {/* FILE INPUT */}
 
       <input
         type="file"
@@ -1892,7 +2024,7 @@ export default function App({ session }) {
       />
 
 
-      {/* CREATE PROJECT MODAL */}
+      {/* PROJECT MODAL */}
 
       {modal && (
 
@@ -1904,13 +2036,10 @@ export default function App({ session }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
-
             onKeyDown={event => {
-
               if (event.key === 'Escape') {
                 closeProjectModal();
               }
-
             }}
           >
 
@@ -1933,8 +2062,7 @@ export default function App({ session }) {
             </div>
 
             <p>
-              Create a dedicated workspace
-              for your document analysis.
+              Create a dedicated workspace for your document analysis.
             </p>
 
             <label htmlFor="project-name">
@@ -1948,11 +2076,7 @@ export default function App({ session }) {
               maxLength={100}
               value={projectName}
               disabled={savingProject}
-
-              placeholder={
-                'e.g. Research comparison'
-              }
-
+              placeholder="e.g. Research comparison"
               onChange={event =>
                 setProjectName(event.target.value)
               }
@@ -1984,23 +2108,15 @@ export default function App({ session }) {
               <button
                 type="submit"
                 className="primary-button"
-
                 disabled={
                   savingProject ||
-                  projectsLoading ||
-                  Boolean(projectsError) ||
+                  databaseBusy ||
                   !projectName.trim()
                 }
               >
-
-                {
-                  savingProject
-
-                    ? 'Saving project...'
-
-                    : 'Create project'
-                }
-
+                {savingProject
+                  ? 'Saving project...'
+                  : 'Create project'}
               </button>
 
             </div>
@@ -2014,4 +2130,5 @@ export default function App({ session }) {
     </div>
 
   );
+
 }

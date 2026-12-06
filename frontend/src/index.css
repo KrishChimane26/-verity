@@ -1749,3 +1749,162 @@ footer {
     animation: none;
   }
 }
+
+/* ========================================
+   VERITY CLOUD DOCUMENT STORAGE
+======================================== */
+
+.upload-progress-panel {
+  margin-bottom: 20px;
+
+  border-color: #8b5cf644;
+
+  background: linear-gradient(
+    135deg,
+    #8b5cf610,
+    #151520
+  );
+}
+
+.upload-progress-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  margin-bottom: 20px;
+}
+
+.upload-progress-heading > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.upload-progress-icon {
+  display: grid;
+  place-items: center;
+
+  width: 48px;
+  height: 48px;
+
+  flex-shrink: 0;
+
+  border-radius: 13px;
+
+  background: #8b5cf624;
+  color: #c4b5fd;
+}
+
+.upload-progress-heading h3 {
+  font-size: 15px;
+  font-weight: 600;
+
+  margin-bottom: 5px;
+}
+
+.upload-progress-heading p {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.upload-progress-heading strong {
+  font-size: 22px;
+  color: #c4b5fd;
+}
+
+.upload-progress-track {
+  width: 100%;
+  height: 8px;
+
+  background: #ffffff12;
+
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.upload-progress-fill {
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    #7c3aed,
+    #a78bfa
+  );
+
+  border-radius: 20px;
+
+  transition: width 0.3s ease;
+}
+
+.upload-progress-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 15px;
+
+  margin-top: 12px;
+
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.upload-progress-details span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.cloud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  flex-shrink: 0;
+
+  padding: 6px 9px;
+
+  background: #34d39912;
+
+  border: 1px solid #34d39926;
+  border-radius: 7px;
+
+  color: #6ee7b7;
+
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.document-row .project-info {
+  min-width: 0;
+}
+
+.document-row .project-info strong {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+
+  .upload-progress-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+  }
+
+  .upload-progress-heading strong {
+    font-size: 18px;
+  }
+
+  .cloud-status {
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .upload-progress-fill {
+    transition: none;
+  }
+
+}

@@ -1,0 +1,287 @@
+
+/* ========================================
+   VERITY DOCUMENT ACTIONS
+======================================== */
+
+.document-actions-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.document-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.document-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+  padding: 8px 11px;
+
+  background: #ffffff06;
+
+  border: 1px solid #ffffff18;
+  border-radius: 8px;
+
+  color: #c4b5fd;
+  font-size: 11px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.document-action-button:hover {
+  background: #8b5cf620;
+  border-color: #8b5cf666;
+}
+
+.document-action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.document-action-error {
+  color: #fca5a5;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.document-action-spinner {
+  animation: documentActionSpin 1s linear infinite;
+}
+
+@keyframes documentActionSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ========================================
+   DOCUMENT PREVIEW MODAL
+======================================== */
+
+.document-preview-dialog {
+  position: fixed;
+  inset: 0;
+
+  margin: auto;
+  padding: 0;
+
+  width: min(900px, 94vw);
+  max-height: 88vh;
+
+  overflow: hidden;
+
+  background: #151520;
+
+  color: #f4f4f8;
+
+  border: 1px solid #8b5cf644;
+  border-radius: 20px;
+
+  box-shadow: 0 25px 100px #0009;
+}
+
+.document-preview-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.document-preview-dialog::backdrop {
+  background: #000000b0;
+  backdrop-filter: blur(8px);
+}
+
+.document-preview-header {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+  padding: 20px;
+
+  border-bottom: 1px solid #ffffff12;
+}
+
+.document-preview-icon {
+  display: grid;
+  place-items: center;
+
+  width: 46px;
+  height: 46px;
+
+  flex-shrink: 0;
+
+  border-radius: 12px;
+
+  background: #8b5cf622;
+  color: #c4b5fd;
+}
+
+.document-preview-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.document-preview-info h2 {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.document-preview-info p {
+  color: #9494aa;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.document-preview-body {
+  padding: 24px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.document-text-preview {
+  margin: 0;
+  padding: 20px;
+
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+
+  background: #0c0c15;
+
+  color: #dedbea;
+
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.8;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.preview-warning {
+  color: #fbbf24;
+  font-size: 12px;
+  margin-bottom: 15px;
+}
+
+.pdf-preview-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 16px;
+  padding: 40px 15px;
+
+  text-align: center;
+}
+
+.pdf-preview-message > svg {
+  color: #a78bfa;
+}
+
+.pdf-preview-message p {
+  color: #9494aa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.pdf-open-button {
+  text-decoration: none;
+}
+
+.document-preview-footer {
+  display: flex;
+  justify-content: flex-end;
+
+  padding: 16px 20px;
+
+  border-top: 1px solid #ffffff12;
+}
+
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 760px) {
+
+  .document-row {
+    flex-wrap: wrap;
+  }
+
+  .document-actions-wrapper {
+    width: 100%;
+  }
+
+  .document-actions {
+    justify-content: flex-end;
+  }
+
+  .document-preview-header {
+    padding: 15px;
+  }
+
+  .document-preview-body {
+    padding: 15px;
+  }
+
+  .document-text-preview {
+    padding: 13px;
+    font-size: 12px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .document-action-spinner {
+    animation: none;
+  }
+
+  .document-action-button {
+    transition: none;
+  }
+
+}
+
+
+/* ========================================
+   VERITY DOCUMENT DELETION
+======================================== */
+
+.document-delete-button {
+
+  background: #f871710a;
+  border-color: #f8717133;
+  color: #fca5a5;
+
+}
+
+.document-delete-button:hover {
+
+  background: #f8717120;
+  border-color: #f8717166;
+  color: #fecaca;
+
+}
+
+.document-delete-button:disabled {
+
+  opacity: 0.5;
+  cursor: not-allowed;
+
+}
+
