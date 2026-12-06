@@ -90,3 +90,21 @@ def application_info():
             "ai_assistant": False,
         },
     }
+
+
+# ========================================
+# DOCUMENT EXTRACTION API
+# ========================================
+
+from app.extraction_api import router as extraction_router
+
+app.include_router(extraction_router)
+
+
+# ========================================
+# DOCUMENT PREVIEW API
+# ========================================
+
+from app.preview_api import router as preview_router
+
+app.include_router(preview_router)

@@ -20,6 +20,8 @@ import {
 } from '../lib/documentService.js';
 
 import './DocumentActions.css';
+import OfficePreview from './OfficePreview.jsx';
+import ExtractionActions from './ExtractionActions.jsx';
 
 
 // ========================================
@@ -356,6 +358,13 @@ export default function DocumentActions({ item, onDelete }) {
 
       <div className="document-actions">
 
+        <OfficePreview
+          item={item}
+          busy={busy}
+          setBusy={setBusy}
+        />
+
+
         {canPreview && (
 
           <button
@@ -446,6 +455,8 @@ export default function DocumentActions({ item, onDelete }) {
         )}
 
       </div>
+
+      <ExtractionActions item={item} />
 
       {error && (
 
