@@ -36,12 +36,12 @@
 
   padding: 9px 12px;
 
-  background: #8b5cf615;
+  background: #71717115;
 
-  border: 1px solid #8b5cf650;
+  border: 1px solid #71717150;
   border-radius: 8px;
 
-  color: #c4b5fd;
+  color: #bdbdbd;
 
   font-size: 11px;
   font-weight: 600;
@@ -56,9 +56,9 @@
 
 .extraction-button:hover {
 
-  background: #8b5cf630;
+  background: #71717130;
 
-  border-color: #a78bfa;
+  border-color: #999999;
 
 }
 
@@ -78,7 +78,7 @@
 
   gap: 7px;
 
-  color: #9494aa;
+  color: #969696;
 
   font-size: 11px;
 
@@ -92,7 +92,7 @@
 
 .extraction-processing {
 
-  color: #c4b5fd;
+  color: #bdbdbd;
 
 }
 

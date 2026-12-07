@@ -12,8 +12,11 @@ import {
 
 import { supabase } from '../lib/supabase';
 
-export default function Auth() {
-  const [mode, setMode] = useState('login');
+export default function Auth({
+  initialMode = "login",
+  onBack
+}) {
+  const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -77,6 +80,25 @@ export default function Auth() {
   return (
     <main className="auth-page">
       <section className="auth-card">
+
+        {onBack && (
+          <button
+            type="button"
+            disabled={loading}
+            onClick={onBack}
+            style={{
+              background: "transparent",
+              border: "1px solid #555",
+              color: "inherit",
+              borderRadius: "24px",
+              padding: "9px 15px",
+              marginBottom: "20px",
+              cursor: "pointer"
+            }}
+          >
+            ← Back to Verity
+          </button>
+        )}
 
         <div className="auth-logo">
           <ShieldCheck size={36} />

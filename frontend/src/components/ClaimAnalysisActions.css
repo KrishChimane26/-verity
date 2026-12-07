@@ -1,0 +1,206 @@
+.verity-claim-control {
+  width: 100%;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.verity-claim-toggle,
+.verity-claim-start,
+.verity-claim-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #bdbdbd;
+  border: 1px solid rgba(113,113,113,.28);
+  background: rgba(113,113,113,.09);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font: inherit;
+  transition: background .2s, border-color .2s;
+}
+
+.verity-claim-toggle:hover,
+.verity-claim-refresh:hover {
+  background: rgba(113,113,113,.2);
+}
+
+.verity-chevron-open {
+  transform: rotate(180deg);
+}
+
+.verity-claim-panel {
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(113,113,113,.25);
+  background: rgba(113,113,113,.06);
+  backdrop-filter: blur(12px);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.verity-claim-heading,
+.verity-claim-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.verity-claim-heading {
+  color: #aaaaaa;
+  margin-bottom: 14px;
+}
+
+.verity-claim-heading strong {
+  flex: 1;
+}
+
+.verity-claim-refresh {
+  padding: 6px;
+}
+
+.verity-claim-progress {
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border: none;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 10px 0;
+  background: rgba(113,113,113,.13);
+}
+
+.verity-claim-progress::-webkit-progress-bar {
+  background: rgba(113,113,113,.13);
+}
+
+.verity-claim-progress::-webkit-progress-value {
+  background: #717171;
+  border-radius: 20px;
+}
+
+.verity-claim-progress::-moz-progress-bar {
+  background: #717171;
+}
+
+.verity-claim-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.verity-claim-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 4px;
+  border-radius: 9px;
+  background: rgba(113,113,113,.08);
+}
+
+.verity-claim-stats strong {
+  font-size: 19px;
+}
+
+.verity-claim-stats span,
+.verity-claim-muted {
+  font-size: 11px;
+  opacity: .8;
+}
+
+.verity-claim-muted {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.verity-claim-start {
+  width: 100%;
+  color: white;
+  background: #555555;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.verity-claim-start:hover {
+  background: #434343;
+}
+
+.verity-claim-control button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.verity-claim-error,
+.verity-claim-warning {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 9px;
+  border-radius: 8px;
+}
+
+.verity-claim-error {
+  color: #f87171;
+  background: rgba(239, 68, 68, .1);
+}
+
+.verity-claim-warning {
+  color: #d97706;
+  background: rgba(245, 158, 11, .1);
+}
+
+.verity-spin {
+  animation: verity-claim-spin 1s linear infinite;
+}
+
+@keyframes verity-claim-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verity-spin {
+    animation: none;
+  }
+}
+
+
+/* Resumable AI processing controls */
+
+.verity-claim-pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, .35);
+  background: rgba(245, 158, 11, .1);
+  color: #d97706;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.verity-claim-pause:hover {
+  background: rgba(245, 158, 11, .18);
+}
+
+.verity-claim-pause:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.verity-claim-start,
+.verity-claim-pause {
+  min-height: 40px;
+}

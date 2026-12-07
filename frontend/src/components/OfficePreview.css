@@ -15,10 +15,10 @@
   height: 90dvh;
   max-height: 90dvh;
 
-  background: #151520;
-  color: #f4f4f8;
+  background: #161616;
+  color: #f4f4f4;
 
-  border: 1px solid #8b5cf650;
+  border: 1px solid #71717150;
   border-radius: 20px;
 
   overflow: hidden;
@@ -68,8 +68,8 @@
 
   flex-shrink: 0;
 
-  background: #8b5cf625;
-  color: #c4b5fd;
+  background: #71717125;
+  color: #bdbdbd;
 
   border-radius: 12px;
 
@@ -92,7 +92,7 @@
 
   margin-top: 5px;
 
-  color: #9494aa;
+  color: #969696;
   font-size: 12px;
 
   overflow-wrap: anywhere;
@@ -112,7 +112,7 @@
   border: 1px solid #ffffff15;
   border-radius: 9px;
 
-  color: #dedbea;
+  color: #dddddd;
 
   cursor: pointer;
 
@@ -142,7 +142,7 @@
 
   border-bottom: 1px solid #ffffff12;
 
-  color: #9494aa;
+  color: #969696;
   font-size: 12px;
 
 }
@@ -167,12 +167,12 @@
   gap: 7px;
   padding: 9px 12px;
 
-  background: #8b5cf610;
+  background: #71717110;
 
-  border: 1px solid #8b5cf640;
+  border: 1px solid #71717140;
   border-radius: 8px;
 
-  color: #c4b5fd;
+  color: #bdbdbd;
 
   font-size: 11px;
   font-weight: 600;
@@ -185,8 +185,8 @@
 
 .office-preview-tool:hover {
 
-  background: #8b5cf625;
-  border-color: #a78bfa;
+  background: #71717125;
+  border-color: #999999;
 
 }
 
@@ -200,7 +200,7 @@
   flex: 1;
   min-height: 0;
 
-  background: #090a10;
+  background: #0a0a0a;
 
   overflow: hidden;
 
@@ -228,7 +228,7 @@
 
   gap: 12px;
 
-  color: #c4b5fd;
+  color: #bdbdbd;
   font-size: 13px;
 
 }
@@ -255,7 +255,7 @@
 
 .office-preview-footer p {
 
-  color: #9494aa;
+  color: #969696;
   font-size: 11px;
 
 }

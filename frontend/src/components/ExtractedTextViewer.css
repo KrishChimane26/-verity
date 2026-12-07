@@ -19,10 +19,10 @@
 
   overflow: hidden;
 
-  background: #151520;
-  color: #f4f4f8;
+  background: #161616;
+  color: #f4f4f4;
 
-  border: 1px solid #8b5cf650;
+  border: 1px solid #71717150;
   border-radius: 22px;
 
   box-shadow: 0 30px 100px #0009;
@@ -57,8 +57,8 @@
 
   flex-shrink: 0;
 
-  background: #8b5cf625;
-  color: #c4b5fd;
+  background: #71717125;
+  color: #bdbdbd;
 
   border-radius: 13px;
 }
@@ -74,7 +74,7 @@
 
 .extracted-text-title p {
   font-size: 12px;
-  color: #9494aa;
+  color: #969696;
 
   margin-top: 5px;
 
@@ -115,12 +115,12 @@
 
 .extracted-text-stat span {
   font-size: 11px;
-  color: #9494aa;
+  color: #969696;
 }
 
 .extracted-text-stat strong {
   font-size: 25px;
-  color: #c4b5fd;
+  color: #bdbdbd;
 }
 
 .extracted-text-search {
@@ -130,16 +130,16 @@
 
   padding: 10px 13px;
 
-  background: #0d0c16;
+  background: #0d0d0d;
 
   border: 1px solid #ffffff20;
   border-radius: 10px;
 
-  color: #9494aa;
+  color: #969696;
 }
 
 .extracted-text-search:focus-within {
-  border-color: #8b5cf6;
+  border-color: #717171;
 }
 
 .extracted-text-search input {
@@ -151,7 +151,7 @@
 
   background: transparent;
 
-  color: #f4f4f8;
+  color: #f4f4f4;
 
   font-size: 14px;
 }
@@ -166,14 +166,14 @@
   gap: 10px;
   margin-top: 13px;
 
-  color: #9494aa;
+  color: #969696;
   font-size: 12px;
 }
 
 .extracted-copy-message {
   margin-top: 10px;
 
-  color: #c4b5fd;
+  color: #bdbdbd;
   font-size: 12px;
 }
 
@@ -206,7 +206,7 @@
 .extracted-segment {
   flex-shrink: 0;
 
-  background: #1e1b2b;
+  background: #1d1d1d;
 
   border: 1px solid #ffffff12;
   border-radius: 12px;
@@ -219,7 +219,7 @@
   align-items: center;
   gap: 8px;
 
-  color: #c4b5fd;
+  color: #bdbdbd;
 
   font-size: 12px;
   font-weight: 600;
@@ -228,7 +228,7 @@
 }
 
 .extracted-segment-content {
-  color: #dedbea;
+  color: #dddddd;
 
   font-size: 14px;
   line-height: 1.8;
@@ -255,7 +255,7 @@
   border-top: 1px solid #ffffff12;
 
   font-size: 12px;
-  color: #9494aa;
+  color: #969696;
 }
 
 .extracted-text-footer {
@@ -277,7 +277,7 @@
   gap: 15px;
   padding: 40px 20px;
 
-  color: #9494aa;
+  color: #969696;
 
   font-size: 13px;
   text-align: center;

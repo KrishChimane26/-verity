@@ -1,3 +1,4 @@
+import ClaimAnalysisActions from "./ClaimAnalysisActions";
 
 import React, {
   useState,
@@ -457,6 +458,7 @@ export default function DocumentActions({ item, onDelete }) {
       </div>
 
       <ExtractionActions item={item} />
+<ClaimAnalysisActions key={item.id} item={item} />
 
       {error && (
 

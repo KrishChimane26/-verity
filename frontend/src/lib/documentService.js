@@ -8,7 +8,7 @@ import { supabase } from './supabase.js';
 
 export const BUCKET_NAME = 'verity-documents';
 
-export const MAX_FILE_SIZE = 10000000;
+export const MAX_FILE_SIZE = 25000000;
 
 export const ALLOWED_EXTENSIONS = {
   pdf: 'application/pdf',
@@ -57,7 +57,7 @@ export function validateDocument(file) {
 
   if (file.size > MAX_FILE_SIZE) {
     throw new Error(
-      `${file.name}: File exceeds the 10 MB limit.`
+      `${file.name}: File exceeds the 25 MB limit.`
     );
   }
 

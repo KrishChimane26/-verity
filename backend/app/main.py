@@ -108,3 +108,8 @@ app.include_router(extraction_router)
 from app.preview_api import router as preview_router
 
 app.include_router(preview_router)
+
+
+# Authenticated AI claims API
+from app.claims_api import router as claims_router
+app.include_router(claims_router)

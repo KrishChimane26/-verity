@@ -1,0 +1,343 @@
+
+/* VERITY — Premium monochrome design */
+
+html, body, #root {
+    background-color: #000000;
+}
+
+body:has(.auth-page) {
+    background: #000000;
+    color: #ffffff;
+}
+
+/* Authentication */
+
+.auth-page {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+.auth-page::before,
+.auth-page::after {
+    background: none !important;
+}
+
+.auth-card {
+    background: #0b0b0b !important;
+    border: 1px solid #292929 !important;
+    border-radius: 22px;
+    color: #ffffff !important;
+    box-shadow: 0 24px 80px rgba(0,0,0,.6) !important;
+    backdrop-filter: none !important;
+}
+
+.auth-logo {
+    background: #151515 !important;
+    color: #ffffff !important;
+    border: 1px solid #303030 !important;
+    box-shadow: none !important;
+}
+
+.auth-card h1,
+.auth-card h1 span,
+.auth-card h2 {
+    color: #ffffff !important;
+}
+
+.auth-eyebrow,
+.auth-description,
+.auth-footer,
+.password-hint,
+.auth-switch {
+    color: #a2a2a2 !important;
+}
+
+.auth-input {
+    background: #080808 !important;
+    border: 1px solid #303030 !important;
+    color: #a2a2a2 !important;
+}
+
+.auth-input input {
+    background: transparent !important;
+    color: #ffffff !important;
+}
+
+.auth-input:focus-within {
+    border-color: #aaaaaa !important;
+    box-shadow: none !important;
+}
+
+.auth-submit {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #ffffff !important;
+    box-shadow: none !important;
+}
+
+.auth-submit:hover:not(:disabled) {
+    background: #dddddd !important;
+}
+
+.auth-switch button,
+.password-toggle {
+    color: #eeeeee !important;
+}
+
+/* Public website footer */
+
+.vl-footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 35px;
+    margin: 40px 0;
+}
+
+.vl-footer-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.vl-footer-group h4 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.vl-footer-group a {
+    font-size: 13px;
+    color: #a2a2a2;
+    transition: color .2s;
+}
+
+.vl-footer-group a:hover {
+    color: #ffffff;
+}
+
+.vl-footer-bottom {
+    border-top: 1px solid #262626;
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+/* Global Analysis Manager */
+
+.vam-root {
+    color: #ffffff !important;
+}
+
+.vam-panel {
+    background: rgba(10,10,10,.98) !important;
+    border-color: #333333 !important;
+}
+
+.vam-toggle {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #ffffff !important;
+}
+
+.vam-toggle span {
+    background: #161616 !important;
+    color: #ffffff !important;
+}
+
+.vam-job {
+    background: #121212 !important;
+    border-color: #262626 !important;
+}
+
+.vam-header button,
+.vam-footer button {
+    background: #202020 !important;
+    border-color: #333333 !important;
+    color: #ffffff !important;
+}
+
+.vam-muted,
+.vam-footer {
+    color: #a2a2a2 !important;
+}
+
+.vam-job progress {
+    accent-color: #dddddd !important;
+}
+
+@media (max-width: 760px) {
+    .vl-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px 18px;
+    }
+}
+
+
+/* VERITY COMPLETE WORKSPACE THEME */
+
+body:has(.app),
+#root:has(.app),
+.app,
+.app .main,
+.app .content {
+    background: #000000 !important;
+    color: #f5f5f5;
+}
+
+.app,
+.auth-page,
+.vl-page {
+    color-scheme: dark;
+}
+
+.app .sidebar,
+.app .topbar {
+    background: #0a0a0a !important;
+    border-color: #262626 !important;
+    box-shadow: none;
+}
+
+.app .sidebar::before,
+.app .sidebar::after {
+    background: none;
+}
+
+.app .panel,
+.app .stat-card,
+.app .modal,
+.app .account-panel,
+.app .logout-panel {
+    background: #101010 !important;
+    border-color: #292929 !important;
+    box-shadow: 0 8px 30px rgba(0,0,0,.2);
+}
+
+.app .hero {
+    background:
+        radial-gradient(
+            ellipse at 85% 30%,
+            #242424 0%,
+            #101010 45%,
+            #080808 80%
+        ) !important;
+
+    border-color: #303030 !important;
+    box-shadow: none !important;
+}
+
+.app .hero-decoration {
+    color: #737373 !important;
+}
+
+.app .hero h2,
+.app .hero h2 span,
+.app .page-heading h1,
+.app .brand h2,
+.app .brand h2 span {
+    color: #ffffff !important;
+}
+
+.app .brand-icon,
+.app .avatar {
+    background: #202020 !important;
+    border-color: #383838 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+.app .eyebrow,
+.app .hero-label,
+.app .nav-label,
+.app .brand p,
+.app .page-heading p {
+    color: #a3a3a3 !important;
+}
+
+.app .nav-item {
+    color: #a3a3a3;
+}
+
+.app .nav-item.active,
+.app .nav-item:hover {
+    color: #ffffff !important;
+    background: #202020 !important;
+    border-color: #303030 !important;
+}
+
+.app .primary-button {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #ffffff !important;
+    box-shadow: none !important;
+}
+
+.app .primary-button:hover:not(:disabled) {
+    background: #d9d9d9 !important;
+}
+
+.app .primary-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.app .secondary-button {
+    background: #151515 !important;
+    color: #f5f5f5 !important;
+    border-color: #383838 !important;
+}
+
+.app .secondary-button:hover:not(:disabled) {
+    background: #252525 !important;
+}
+
+.app .search-box,
+.app .modal input,
+.app .upload-zone {
+    background: #080808 !important;
+    border-color: #333333 !important;
+    color: #eeeeee !important;
+}
+
+.app .search-box input {
+    color: #ffffff !important;
+}
+
+.app .upload-zone:hover:not(:disabled) {
+    background: #171717 !important;
+    border-color: #737373 !important;
+}
+
+.app .modal-backdrop {
+    background: rgba(0,0,0,.8) !important;
+}
+
+.app button:focus-visible,
+.app input:focus-visible,
+.app a:focus-visible,
+.auth-page button:focus-visible {
+    outline: 2px solid #b5b5b5;
+    outline-offset: 3px;
+}
+
+.app footer {
+    color: #888888;
+}
+
+.vl-page {
+    background: #000000;
+}
+
+.vl-page .vl-feature {
+    background: #101010;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app *,
+    .auth-page * {
+        scroll-behavior: auto !important;
+    }
+}

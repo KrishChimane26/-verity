@@ -1054,7 +1054,7 @@ export default function App({ session }) {
         )}
 
         <p className="small-note">
-          Private cloud storage · Maximum 10 MB per document
+          Private cloud storage · Maximum 25 MB per document
         </p>
 
       </section>
@@ -1444,7 +1444,7 @@ export default function App({ session }) {
 
             <div className="account-field">
               <span>Maximum individual file size</span>
-              <strong>10 MB</strong>
+              <strong>25 MB</strong>
             </div>
 
             <div className="account-field">
@@ -1878,7 +1878,7 @@ export default function App({ session }) {
                       PDF, DOCX, PPTX, TXT, MD
                     </span>
 
-                    <span>Maximum 10 MB per file</span>
+                    <span>Maximum 25 MB per file</span>
 
                   </button>
 

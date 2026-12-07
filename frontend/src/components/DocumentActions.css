@@ -30,7 +30,7 @@
   border: 1px solid #ffffff18;
   border-radius: 8px;
 
-  color: #c4b5fd;
+  color: #bdbdbd;
   font-size: 11px;
 
   cursor: pointer;
@@ -41,8 +41,8 @@
 }
 
 .document-action-button:hover {
-  background: #8b5cf620;
-  border-color: #8b5cf666;
+  background: #71717120;
+  border-color: #71717166;
 }
 
 .document-action-button:disabled {
@@ -84,11 +84,11 @@
 
   overflow: hidden;
 
-  background: #151520;
+  background: #161616;
 
-  color: #f4f4f8;
+  color: #f4f4f4;
 
-  border: 1px solid #8b5cf644;
+  border: 1px solid #71717144;
   border-radius: 20px;
 
   box-shadow: 0 25px 100px #0009;
@@ -125,8 +125,8 @@
 
   border-radius: 12px;
 
-  background: #8b5cf622;
-  color: #c4b5fd;
+  background: #71717122;
+  color: #bdbdbd;
 }
 
 .document-preview-info {
@@ -140,7 +140,7 @@
 }
 
 .document-preview-info p {
-  color: #9494aa;
+  color: #969696;
   font-size: 12px;
   margin-top: 5px;
 }
@@ -158,9 +158,9 @@
   border: 1px solid #ffffff12;
   border-radius: 12px;
 
-  background: #0c0c15;
+  background: #0d0d0d;
 
-  color: #dedbea;
+  color: #dddddd;
 
   font-family: monospace;
   font-size: 13px;
@@ -189,11 +189,11 @@
 }
 
 .pdf-preview-message > svg {
-  color: #a78bfa;
+  color: #aaaaaa;
 }
 
 .pdf-preview-message p {
-  color: #9494aa;
+  color: #969696;
   font-size: 13px;
   line-height: 1.7;
 }

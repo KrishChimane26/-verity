@@ -1,0 +1,110 @@
+
+.vam-root {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 40;
+    font-size: 13px;
+    color: #f4f4f4;
+}
+
+.vam-toggle, .vam-panel {
+    border: 1px solid rgba(153,153,153,.28);
+    background: rgba(21,21,21,.96);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 40px rgba(0,0,0,.28);
+}
+
+.vam-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 17px;
+    border-radius: 16px;
+    color: #f4f4f4;
+    cursor: pointer;
+    margin-left: auto;
+}
+
+.vam-toggle span {
+    background: #565656;
+    border-radius: 20px;
+    padding: 3px 9px;
+}
+
+.vam-panel {
+    width: min(390px, calc(100vw - 32px));
+    max-height: min(620px, 72dvh);
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.vam-header, .vam-job-name, .vam-footer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.vam-header strong, .vam-job-name strong {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.vam-root button {
+    font: inherit;
+}
+
+.vam-header button, .vam-footer button {
+    background: rgba(153,153,153,.12);
+    border: 1px solid rgba(153,153,153,.18);
+    border-radius: 8px;
+    color: #dadada;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.vam-root button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.vam-job {
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0;
+}
+
+.vam-job progress {
+    width: 100%;
+    height: 7px;
+    accent-color: #999999;
+}
+
+.vam-footer {
+    justify-content: space-between;
+    margin-top: 8px;
+    color: #b8b8b8;
+    font-size: 11px;
+}
+
+.vam-muted {
+    color: #b8b8b8;
+    font-size: 12px;
+    margin: 8px 0;
+}
+
+.vam-error {
+    color: #fca5a5;
+}
+
+@media (max-width: 600px) {
+    .vam-root {
+        right: 12px;
+        bottom: 12px;
+    }
+}

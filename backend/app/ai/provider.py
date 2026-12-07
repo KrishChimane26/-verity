@@ -158,7 +158,7 @@ def generate_structured(
 
             },
 
-            "keep_alive": "1m"
+            "keep_alive": "10m"
 
         }
 

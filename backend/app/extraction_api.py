@@ -204,7 +204,7 @@ def download_file(client, document, user_id):
 
                 raise HTTPException(
                     status_code=413,
-                    detail="Document exceeds the 10 MB limit."
+                    detail="Document exceeds the 25 MB limit."
                 )
 
             content.extend(chunk)

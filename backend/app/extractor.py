@@ -72,7 +72,7 @@ def validate_file(filename, content):
 
     if len(content) > MAX_FILE_SIZE:
         raise ExtractionError(
-            "Document exceeds the 10 MB limit."
+            "Document exceeds the 25 MB limit."
         )
 
     return extension

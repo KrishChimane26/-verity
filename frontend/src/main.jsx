@@ -1,3 +1,5 @@
+import LandingPage from "./components/LandingPage.jsx";
+import GlobalAnalysisManager from "./components/GlobalAnalysisManager.jsx";
 
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
@@ -7,10 +9,12 @@ import Auth from './components/Auth.jsx';
 import { supabase } from './lib/supabase.js';
 
 import './index.css';
+import "./components/PremiumBlackTheme.css";
 
 function Root() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [authMode, setAuthMode] = useState(null);
 
   useEffect(() => {
     const {
@@ -18,6 +22,7 @@ function Root() {
     } = supabase.auth.onAuthStateChange(
       (event, currentSession) => {
         setSession(currentSession);
+        if (currentSession) setAuthMode(null);
         setLoading(false);
       }
     );
@@ -42,14 +47,28 @@ function Root() {
   }
 
   if (!session) {
-    return <Auth />;
+    return authMode ? (
+      <Auth
+        key={authMode}
+        initialMode={authMode}
+        onBack={() => setAuthMode(null)}
+      />
+    ) : (
+      <LandingPage
+        onSignIn={() => setAuthMode("login")}
+        onSignUp={() => setAuthMode("register")}
+      />
+    );
   }
 
   return (
-    <App
+    <>
+<App
       key={session.user.id}
       session={session}
     />
+<GlobalAnalysisManager key={"analysis-" + session.user.id} />
+</>
   );
 }
 
